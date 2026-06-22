@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C&B Pending Report Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="style.css?v=15">
+    <!-- SheetJS Library for Excel Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- html2canvas Library to Download Report as Image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>C&B PENDING REPORT</h1>
+            <p>Convert your Excel queries into an interactive, real-time dashboard</p>
+        </header>
+
+        <!-- Upload and Configuration Section -->
+        <section class="card" id="upload-card">
+            <div class="card-title">
+                <i class="fa-solid fa-file-excel text-accent"></i>
+                Upload Datasets
+            </div>
+
+            <!-- Individual Files Upload Grid -->
+            <div class="individual-upload-section">
+                <div class="individual-grid">
+                    <!-- CB PENDING -->
+                    <div class="indiv-upload-card" id="indiv-zone-cb"
+                        onclick="document.getElementById('file-cb').click()">
+                        <i class="fa-solid fa-file-invoice icon"></i>
+                        <div class="title">CB PENDING</div>
+                        <div class="filename" id="filename-cb">No file uploaded</div>
+                        <input type="file" id="file-cb" class="file-input" accept=".xlsx,.xls"
+                            onchange="handleIndivFile(this, 'cbPending')">
+                    </div>
+                    <!-- COT 1 -->
+                    <div class="indiv-upload-card" id="indiv-zone-cot1"
+                        onclick="document.getElementById('file-cot1').click()">
+                        <i class="fa-solid fa-list-check icon"></i>
+                        <div class="title">COT 1</div>
+                        <div class="filename" id="filename-cot1">No file uploaded</div>
+                        <input type="file" id="file-cot1" class="file-input" accept=".xlsx,.xls"
+                            onchange="handleIndivFile(this, 'cot1')">
+                    </div>
+                    <!-- COT 2 -->
+                    <div class="indiv-upload-card" id="indiv-zone-cot2"
+                        onclick="document.getElementById('file-cot2').click()">
+                        <i class="fa-solid fa-list-check icon"></i>
+                        <div class="title">COT 2</div>
+                        <div class="filename" id="filename-cot2">No file uploaded</div>
+                        <input type="file" id="file-cot2" class="file-input" accept=".xlsx,.xls"
+                            onchange="handleIndivFile(this, 'cot2')">
+                    </div>
+                    <!-- COT 3 -->
+                    <div class="indiv-upload-card" id="indiv-zone-cot3"
+                        onclick="document.getElementById('file-cot3').click()">
+                        <i class="fa-solid fa-list-check icon"></i>
+                        <div class="title">COT 3</div>
+                        <div class="filename" id="filename-cot3">No file uploaded</div>
+                        <input type="file" id="file-cot3" class="file-input" accept=".xlsx,.xls"
+                            onchange="handleIndivFile(this, 'cot3')">
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Uploaded Sheets Status -->
+            <div class="sheet-status-container">
+                <div class="status-badge missing" id="badge-cb">
+                    <span>CB PENDING</span>
+                    <span class="indicator"></span>
+                </div>
+                <div class="status-badge missing" id="badge-cot1">
+                    <span>COT 1</span>
+                    <span class="indicator"></span>
+                </div>
+                <div class="status-badge missing" id="badge-cot2">
+                    <span>COT 2</span>
+                    <span class="indicator"></span>
+                </div>
+                <div class="status-badge missing" id="badge-cot3">
+                    <span>COT 3</span>
+                    <span class="indicator"></span>
+                </div>
+            </div>
+
+            <!-- Report Date and Action Controls -->
+            <div class="controls-grid">
+                <div class="input-group">
+                    <label for="report-date">Target Report Date</label>
+                    <input type="date" id="report-date" class="input-field" disabled>
+                </div>
+                <button type="button" class="btn" id="btn-generate" disabled>
+                    <i class="fa-solid fa-circle-play"></i> Generate Dashboard
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Section (Hidden by default) -->
+        <section id="dashboard-section" style="display: none;">
+            <!-- PRINTABLE FULL REPORT VIEW -->
+            <div id="db-content-full">
+                <div class="interactive-only"
+                    style="margin-bottom: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button class="btn" onclick="downloadReportAsExcel()">
+                        <i class="fa-solid fa-file-excel"></i> Download Excel
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadReportAsImage()">
+                        <i class="fa-solid fa-file-image"></i> Download as Image
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyReportAsImage()">
+                        <i class="fa-solid fa-copy"></i> Copy Image
+                    </button>
+                </div>
+
+                <div class="full-report-paper">
+                    <!-- Banner header -->
+                    <div class="report-banner">
+                        <h1 class="report-banner-title">C&B PENDING REPORT @ 8.30 AM</h1>
+
+                    </div>
+
+                    <!-- Department table -->
+                    <table class="report-main-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px; text-align: center;">SR. NO.</th>
+                                <th>DEPARTMENT</th>
+                                <th style="width: 180px; text-align: right;">GRAND TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="print-dept-table-body">
+                            <!-- Populated in JS -->
+                        </tbody>
+                    </table>
+
+                    <!-- Side-by-side metric cards for printable report -->
+                    <div class="report-cards-grid top-four-cards">
+                        <div class="report-card total-pending-card">
+                            <div class="report-card-label">Total Pending</div>
+                            <div class="report-card-value" id="print-val-total">0</div>
+                            <div class="report-card-subtext"></div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-card-label">Production Floor</div>
+                            <div class="report-card-value text-blue" id="print-val-floor">0</div>
+                            <div class="report-card-subtext"></div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-card-label">Despatch Section</div>
+                            <div class="report-card-value text-blue" id="print-val-despatch">0</div>
+                            <div class="report-card-subtext"></div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-card-label">Model to Opaque Deviated</div>
+                            <div class="report-card-value text-blue" id="print-val-deviated">0</div>
+                            <div class="report-card-subtext"></div>
+                        </div>
+                    </div>
+
+                    <!-- Common section divider/heading -->
+                    <div class="report-section-divider">
+                        <div class="divider-line"></div>
+                        <div class="divider-dot"></div>
+                        <h2 class="divider-title">FINAL FLOOR CUT-OFF DEVIATION</h2>
+                        <div class="divider-dot"></div>
+                        <div class="divider-line"></div>
+                    </div>
+
+                    <div class="report-cards-grid bottom-three-cards">
+                        <div class="report-card">
+                            <div class="report-card-label">
+                                <div contenteditable="true" class="editable-name"
+                                    onblur="updateShiftName('a', this.innerText)">Mr. Amal</div>
+                                <div class="report-card-sublabel">(A Shift)</div>
+                            </div>
+                            <div class="card-separator"></div>
+                            <div class="report-card-value text-dark" id="print-val-shift-a">0</div>
+                            <div class="report-card-subtext"></div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-card-label">
+                                <div contenteditable="true" class="editable-name"
+                                    onblur="updateShiftName('b', this.innerText)">Mr. Baiju</div>
+                                <div class="report-card-sublabel">(B Shift)</div>
+                            </div>
+                            <div class="card-separator"></div>
+                            <div class="report-card-value text-dark" id="print-val-shift-b">0</div>
+                            <div class="report-card-subtext"></div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-card-label">
+                                <div contenteditable="true" class="editable-name"
+                                    onblur="updateShiftName('c', this.innerText)">Mr. Baiju</div>
+                                <div class="report-card-sublabel">(C Shift)</div>
+                            </div>
+                            <div class="card-separator"></div>
+                            <div class="report-card-value text-dark" id="print-val-shift-c">0</div>
+                            <div class="report-card-subtext"></div>
+                        </div>
+                    </div>
+
+                    <div class="page-break"></div>
+
+                    <!-- Details Sections -->
+                    <div class="report-details-section">
+                        <div class="report-section-title">I. Model to Opaque Deviated Job Cards (<span
+                                id="print-detail-deviated-count">0</span>)</div>
+                        <table class="report-table" id="print-table-deviated">
+                            <thead>
+                                <tr>
+                                    <th>Job Card Number</th>
+                                    <th class="text-right">Teeth Count</th>
+                                    <th>Department</th>
+                                    <th>COT 1</th>
+                                    <th>COT 2</th>
+                                    <th>COT 3</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="page-break"></div>
+
+                    <div class="report-details-section">
+                        <div class="report-section-title">II. Final Floor Shift-wise Deviations</div>
+
+                        <div style="margin-top: 1rem;">
+                            <div class="report-subsection-title">A SHIFT - <span id="print-name-shift-a">Mr. Amal</span>
+                                - Count: <span id="print-detail-shift-a-count">0</span></div>
+                            <table class="report-table" id="print-table-shift-a">
+                                <thead>
+                                    <tr>
+                                        <th>Job Card Number</th>
+                                        <th class="text-right">Teeth Count</th>
+                                        <th>Dispatch Date & Time</th>
+                                        <th>Employee</th>
+                                        <th>Product Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 1.5rem;" class="page-break">
+                            <div class="report-subsection-title">B SHIFT - <span id="print-name-shift-b">Mr.
+                                    Baiju</span> - Count: <span id="print-detail-shift-b-count">0</span></div>
+                            <table class="report-table" id="print-table-shift-b">
+                                <thead>
+                                    <tr>
+                                        <th>Job Card Number</th>
+                                        <th class="text-right">Teeth Count</th>
+                                        <th>Dispatch Date & Time</th>
+                                        <th>Employee</th>
+                                        <th>Product Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 1.5rem;" class="page-break">
+                            <div class="report-subsection-title">C SHIFT - <span id="print-name-shift-c">Mr.
+                                    Baiju</span> - Count: <span id="print-detail-shift-c-count">0</span></div>
+                            <table class="report-table" id="print-table-shift-c">
+                                <thead>
+                                    <tr>
+                                        <th>Job Card Number</th>
+                                        <th class="text-right">Teeth Count</th>
+                                        <th>Dispatch Date & Time</th>
+                                        <th>Employee</th>
+                                        <th>Product Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="page-break"></div>
+
+                    <div class="report-details-section">
+                        <div class="report-section-title">III. Despatch Section Pending (<span
+                                id="print-detail-despatch-count">0</span>)</div>
+                        <table class="report-table" id="print-table-despatch">
+                            <thead>
+                                <tr>
+                                    <th>Job Card Number</th>
+                                    <th class="text-right">Teeth Count</th>
+                                    <th>Department</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            <p>C&B Pending Report Dashboard | South Kerala Zone Project</p>
+        </footer>
+    </div>
+
+    <!-- Theme JS Logic -->
+    <script src="app.js?v=11"></script>
+</body>
+
+</html>
